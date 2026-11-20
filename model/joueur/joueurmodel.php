@@ -12,6 +12,8 @@ class joueur
     
     public function ajouterjoueur($nom, $prenom, $pseudo, $email, $mdp, $type, $date_creation, $statut_verification = 0, $date_verification = null)
     {
+        $mdp = password_hash($mdp, PASSWORD_DEFAULT);
+
         $req = $this->bdd->prepare('INSERT INTO joueur (nom, prenom, pseudo, email, mdp, type, date_creation, statut_verification, date_verification) VALUES (:nom, :prenom, :pseudo, :email, :mdp, :type, :date_creation, :statut_verification, :date_verification)');
         $req->bindParam(':nom', $nom);
         $req->bindParam(':prenom', $prenom);
@@ -34,7 +36,14 @@ class joueur
    
     public function updatejoueur($id, $nom, $prenom, $pseudo, $email, $mdp, $type, $date_creation, $statut_verification, $date_verification)
     {
-        $req = $this->bdd->prepare('UPDATE joueur SET nom = :nom, prenom = :prenom, pseudo = :pseudo, email = :email, mdp = :mdp, type = :type, date_creation = :date_creation, statut_verification = :statut_verification, date_verification = :date_verification WHERE id = :id');
+        // Fournir un nouveau mot de passe en clair, ou null / '' pour conserver l'ancien.
+        if ($mdp !== null && $mdp !== '') {
+            $mdp = password_hash($mdp, PASSWORD_DEFAULT);
+        } else {
+            $mdp = null;
+        }
+
+        $req = $this->bdd->prepare('UPDATE joueur SET nom = :nom, prenom = :prenom, pseudo = :pseudo, email = :email, mdp = COALESCE(:mdp, mdp), type = :type, date_creation = :date_creation, statut_verification = :statut_verification, date_verification = :date_verification WHERE id = :id');
         $req->bindParam(':nom', $nom);
         $req->bindParam(':prenom', $prenom);
         $req->bindParam(':pseudo', $pseudo);
