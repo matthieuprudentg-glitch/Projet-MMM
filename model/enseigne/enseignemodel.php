@@ -11,6 +11,7 @@ class enseigne
 
     public function ajouterenseigne($nom, $email, $mdp, $logo = null, $statut_compte = null, $description = null)
     {
+        // password_hash transforme le mdp en hash pour pas le stocker en clair dans la bdd.
         $mdp = password_hash($mdp, PASSWORD_DEFAULT);
 
         $req = $this->bdd->prepare('INSERT INTO enseigne (nom, email, mdp, logo, statut_compte, description) VALUES (:nom, :email, :mdp, :logo, :statut_compte, :description)');
@@ -31,13 +32,14 @@ class enseigne
 
     public function updateenseigne($id, $nom, $email, $mdp, $logo, $statut_compte, $description)
     {
-        // Fournir un nouveau mot de passe en clair, ou null / '' pour conserver l'ancien.
+        
         if ($mdp !== null && $mdp !== '') {
             $mdp = password_hash($mdp, PASSWORD_DEFAULT);
         } else {
             $mdp = null;
         }
 
+        // COALESCE garde l'ancien mdp si :mdp vaut null, donc si on met pas de nouveau mdp.
         $req = $this->bdd->prepare('UPDATE enseigne SET nom = :nom, email = :email, mdp = COALESCE(:mdp, mdp), logo = :logo, statut_compte = :statut_compte, description = :description WHERE id = :id');
         $req->bindParam(':nom', $nom);
         $req->bindParam(':email', $email);
