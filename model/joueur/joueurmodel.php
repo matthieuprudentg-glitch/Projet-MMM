@@ -10,21 +10,21 @@ class joueur
     }
 
     
-    public function ajouterjoueur($nom, $prenom, $pseudo, $email, $mdp, $type, $date_creation, $statut_verification = 0, $date_verification = null)
+    public function ajouterjoueur($nom, $prenom, $pseudo, $email, $mdp, $professionnel, $date_creation, $statut_verification = 0, $date_verification = null, $cgu = 0)
     {
-        // password_hash transforme le mdp en hash pour pas le stocker en clair dans la bdd.
         $mdp = password_hash($mdp, PASSWORD_DEFAULT);
 
-        $req = $this->bdd->prepare('INSERT INTO joueur (nom, prenom, pseudo, email, mdp, type, date_creation, statut_verification, date_verification) VALUES (:nom, :prenom, :pseudo, :email, :mdp, :type, :date_creation, :statut_verification, :date_verification)');
+        $req = $this->bdd->prepare('INSERT INTO joueur (nom, prenom, pseudo, email, mdp, professionnel, date_creation, statut_verification, date_verification, cgu) VALUES (:nom, :prenom, :pseudo, :email, :mdp, :professionnel, :date_creation, :statut_verification, :date_verification, :cgu)');
         $req->bindParam(':nom', $nom);
         $req->bindParam(':prenom', $prenom);
         $req->bindParam(':pseudo', $pseudo);
         $req->bindParam(':email', $email);
         $req->bindParam(':mdp', $mdp);
-        $req->bindParam(':type', $type);
+        $req->bindParam(':professionnel', $professionnel);
         $req->bindParam(':date_creation', $date_creation);
         $req->bindParam(':statut_verification', $statut_verification, PDO::PARAM_INT);
         $req->bindParam(':date_verification', $date_verification);
+        $req->bindParam(':cgu', $cgu, PDO::PARAM_INT);
         return $req->execute();
     }
 
@@ -35,7 +35,7 @@ class joueur
     }
 
    
-    public function updatejoueur($id, $nom, $prenom, $pseudo, $email, $mdp, $type, $statut_verification, $date_verification)
+    public function updatejoueur($id, $nom, $prenom, $pseudo, $email, $mdp, $professionnel, $statut_verification, $date_verification)
     {
         if ($mdp !== null && $mdp !== '') {
             $mdp = password_hash($mdp, PASSWORD_DEFAULT);
@@ -43,14 +43,13 @@ class joueur
             $mdp = null;
         }
 
-        // COALESCE garde l'ancien mdp si :mdp vaut null, donc si on met pas de nouveau mdp.
-        $req = $this->bdd->prepare('UPDATE joueur SET nom = :nom, prenom = :prenom, pseudo = :pseudo, email = :email, mdp = COALESCE(:mdp, mdp), type = :type, statut_verification = :statut_verification, date_verification = :date_verification WHERE id = :id');
+        $req = $this->bdd->prepare('UPDATE joueur SET nom = :nom, prenom = :prenom, pseudo = :pseudo, email = :email, mdp = COALESCE(:mdp, mdp), professionnel = :professionnel, statut_verification = :statut_verification, date_verification = :date_verification WHERE id = :id');
         $req->bindParam(':nom', $nom);
         $req->bindParam(':prenom', $prenom);
         $req->bindParam(':pseudo', $pseudo);
         $req->bindParam(':email', $email);
         $req->bindParam(':mdp', $mdp);
-        $req->bindParam(':type', $type);
+        $req->bindParam(':professionnel', $professionnel);
         $req->bindParam(':statut_verification', $statut_verification, PDO::PARAM_INT);
         $req->bindParam(':date_verification', $date_verification);
         $req->bindParam(':id', $id, PDO::PARAM_INT);
@@ -69,5 +68,39 @@ class joueur
         $req = $this->bdd->prepare('SELECT * FROM joueur WHERE id = ?');
         $req->execute([$id]);
         return $req->fetch();
+    }
+
+    public function connecter($email, $mdp)
+    {
+        $req = $this->bdd->prepare('SELECT * FROM joueur WHERE email = :email');
+        $req->bindParam(':email', $email);
+        $req->execute();
+        $joueur = $req->fetch();
+
+        if (!$joueur) {
+            return false;
+        }
+
+        if (!password_verify($mdp, $joueur['mdp'])) {
+            return false;
+        }
+
+        return $joueur;
+    }
+
+    public function emailExiste($email)
+    {
+        $req = $this->bdd->prepare('SELECT id FROM joueur WHERE email = :email');
+        $req->bindParam(':email', $email);
+        $req->execute();
+        return $req->fetch() !== false;
+    }
+
+    public function pseudoExiste($pseudo)
+    {
+        $req = $this->bdd->prepare('SELECT id FROM joueur WHERE pseudo = :pseudo');
+        $req->bindParam(':pseudo', $pseudo);
+        $req->execute();
+        return $req->fetch() !== false;
     }
 }

@@ -32,17 +32,6 @@
         </div>
     </div>
 
-    <?php if (!empty($_SESSION['succes_partenaire'])) { ?>
-    <div class="mb-8 border-2 border-success bg-pale p-4 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-            <span class="w-3 h-3 bg-success inline-block"></span>
-            <span class="font-mono text-xs uppercase tracking-widest text-ink font-bold"><?= htmlspecialchars($_SESSION['succes_partenaire']) ?></span>
-        </div>
-        <span class="font-mono text-xs text-muted uppercase">DOSSIER ENREGISTRE</span>
-    </div>
-    <?php unset($_SESSION['succes_partenaire']); ?>
-    <?php } ?>
-
     <!-- Section 01 : Liste des partenaires avec filtres -->
     <?php $num = '01'; $titre = 'STRUCTURES ET EDITEURS HOMOLOGUES'; $ref = 'REF : PTN-REG-01'; include('view/commun/titre_section.php'); ?>
 
@@ -167,47 +156,6 @@
             </div>
         </div>
 
-    </div>
-
-    <!-- Section 02 : Candidature / Devenir partenaire -->
-    <?php $num = '02'; $titre = 'DEVENIR ORGANISATEUR OU PARTENAIRE'; $ref = 'REF : PTN-DOC-02'; include('view/commun/titre_section.php'); ?>
-
-    <div class="border-2 border-primary bg-pale p-8 shadow-hard-blue">
-        <div class="max-w-2xl">
-            <h3 class="font-condensed text-3xl font-bold uppercase text-ink mb-2">
-                REJOINDRE LE CIRCUIT OFFICIEL CAPCOM
-            </h3>
-            <p class="text-muted text-sm leading-relaxed mb-6">
-                Clubs esport, associations et organisateurs d evenements : beneficiez des outils de gestion de tournois MMM, de l acces aux serveurs officiels et de l homologation de vos brackets.
-            </p>
-
-            <form action="controller/partenaires/partenaireController.php" method="POST" class="space-y-4">
-                <input type="hidden" name="action" value="candidater">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">NOM DE LA STRUCTURE</label>
-                        <input type="text" name="structure" required placeholder="Ex : Lyon Esport Club"
-                            class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">TYPE DE PARTENARIAT</label>
-                        <select name="type_partenaire" class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
-                            <option value="organisateur">Club / Organisateur de tournois</option>
-                            <option value="sponsor">Sponsor / Dotation</option>
-                            <option value="media">Diffuseur / Media esport</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">EMAIL DU RESPONSABLE</label>
-                    <input type="email" name="email" required placeholder="contact@structure.fr"
-                        class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
-                </div>
-                <button type="submit" class="font-condensed font-bold text-sm uppercase tracking-wide bg-accent text-ink px-6 py-3 shadow-hard-yellow hover:bg-accent-light">
-                    SOUMETTRE UN DOSSIER DE CANDIDATURE →
-                </button>
-            </form>
-        </div>
     </div>
 
 </div>

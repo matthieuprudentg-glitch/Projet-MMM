@@ -10,10 +10,11 @@ CREATE TABLE joueur(
     pseudo VARCHAR(255) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
     mdp VARCHAR(255) NOT NULL,
-    type VARCHAR(50),
+    professionnel ENUM('amateur', 'professionnel'),
     date_creation DATETIME NOT NULL,
     statut_verification BOOLEAN NOT NULL DEFAULT 0,
     date_verification DATETIME,
+    cgu BOOLEAN NOT NULL DEFAULT 0,
     PRIMARY KEY(id)
 );
 
@@ -24,8 +25,9 @@ CREATE TABLE enseigne(
     email VARCHAR(255) NOT NULL UNIQUE,
     mdp VARCHAR(255) NOT NULL,
     logo VARCHAR(255),
-    statut_compte VARCHAR(50),
+    statut_compte ENUM('en attente', 'accepte', 'refuse') NOT NULL DEFAULT 'en attente',
     description TEXT,
+    cgu BOOLEAN NOT NULL DEFAULT 0,
     PRIMARY KEY(id)
 );
 
@@ -81,9 +83,11 @@ CREATE TABLE portefeuille(
     id INT NOT NULL AUTO_INCREMENT,
     date_creation DATETIME NOT NULL,
     solde DECIMAL(10,2) NOT NULL DEFAULT 0,
-    id_joueur INT NOT NULL UNIQUE,
+    id_joueur INT UNIQUE,
+    id_enseigne INT UNIQUE,
     PRIMARY KEY(id),
-    FOREIGN KEY(id_joueur) REFERENCES joueur(id)
+    FOREIGN KEY(id_joueur) REFERENCES joueur(id),
+    FOREIGN KEY(id_enseigne) REFERENCES enseigne(id)
 );
 
 -- TABLE STRIPE

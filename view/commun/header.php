@@ -22,8 +22,11 @@ switch ($page) {
         break;
 }
 
-// Sur l'accueil et la connexion, on affiche les boutons "visiteur"
-$estVisiteur = ($page === 'accueil' || $page === 'connexion');
+$estConnecte = isset($_SESSION['user_id']);
+$initiales = 'MMM';
+if ($estConnecte && !empty($_SESSION['user_nom'])) {
+    $initiales = strtoupper(substr($_SESSION['user_nom'], 0, 2));
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -121,9 +124,9 @@ $estVisiteur = ($page === 'accueil' || $page === 'connexion');
 
         <!-- Boutons selon le mode (visiteur ou joueur) -->
         <div class="flex items-center gap-3">
-            <?php if (!$estVisiteur) { ?>
+            <?php if ($estConnecte) { ?>
                 <a href="index.php?page=tournois" class="hidden sm:inline-block font-condensed font-bold text-sm uppercase tracking-wide bg-primary text-white px-5 py-2 shadow-hard-ink hover:bg-primary-light">CREER UN TOURNOI →</a>
-                <a href="index.php?page=profil" class="w-10 h-10 bg-primary flex items-center justify-center text-white font-condensed font-bold text-sm shadow-hard-ink hover:bg-primary-light flex-shrink-0">PJ</a>
+                <a href="index.php?page=profil" class="w-10 h-10 bg-primary flex items-center justify-center text-white font-condensed font-bold text-sm shadow-hard-ink hover:bg-primary-light flex-shrink-0"><?= htmlspecialchars($initiales) ?></a>
             <?php } else { ?>
                 <a href="index.php?page=connexion" class="font-condensed font-bold text-sm uppercase tracking-wide border-2 border-ink text-ink px-5 py-2 shadow-hard-ink hover:bg-ink hover:text-white">CONNEXION</a>
                 <a href="index.php?page=connexion" class="font-condensed font-bold text-sm uppercase tracking-wide bg-accent text-ink px-5 py-2 shadow-hard-yellow hover:bg-accent-light">S'INSCRIRE →</a>

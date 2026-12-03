@@ -9,18 +9,18 @@ class enseigne
         $this->bdd = $bdd;
     }
 
-    public function ajouterenseigne($nom, $email, $mdp, $logo = null, $statut_compte = null, $description = null)
+    public function ajouterenseigne($nom, $email, $mdp, $logo = null, $statut_compte = 'en attente', $description = null, $cgu = 0)
     {
-        // password_hash transforme le mdp en hash pour pas le stocker en clair dans la bdd.
         $mdp = password_hash($mdp, PASSWORD_DEFAULT);
 
-        $req = $this->bdd->prepare('INSERT INTO enseigne (nom, email, mdp, logo, statut_compte, description) VALUES (:nom, :email, :mdp, :logo, :statut_compte, :description)');
+        $req = $this->bdd->prepare('INSERT INTO enseigne (nom, email, mdp, logo, statut_compte, description, cgu) VALUES (:nom, :email, :mdp, :logo, :statut_compte, :description, :cgu)');
         $req->bindParam(':nom', $nom);
         $req->bindParam(':email', $email);
         $req->bindParam(':mdp', $mdp);
         $req->bindParam(':logo', $logo);
         $req->bindParam(':statut_compte', $statut_compte);
         $req->bindParam(':description', $description);
+        $req->bindParam(':cgu', $cgu, PDO::PARAM_INT);
         return $req->execute();
     }
 
@@ -63,5 +63,31 @@ class enseigne
         $req = $this->bdd->prepare('SELECT * FROM enseigne WHERE id = ?');
         $req->execute([$id]);
         return $req->fetch();
+    }
+
+    public function connecter($email, $mdp)
+    {
+        $req = $this->bdd->prepare('SELECT * FROM enseigne WHERE email = :email');
+        $req->bindParam(':email', $email);
+        $req->execute();
+        $enseigne = $req->fetch();
+
+        if (!$enseigne) {
+            return false;
+        }
+
+        if (!password_verify($mdp, $enseigne['mdp'])) {
+            return false;
+        }
+
+        return $enseigne;
+    }
+
+    public function emailExiste($email)
+    {
+        $req = $this->bdd->prepare('SELECT id FROM enseigne WHERE email = :email');
+        $req->bindParam(':email', $email);
+        $req->execute();
+        return $req->fetch() !== false;
     }
 }

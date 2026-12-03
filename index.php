@@ -4,6 +4,11 @@ session_start();
 
 $page = isset($_GET['page']) ? $_GET['page'] : 'accueil';
 
+if ($page === 'profil' && !isset($_SESSION['user_id'])) {
+    header('location: index.php?page=connexion');
+    exit;
+}
+
 include('view/commun/header.php');
 
 switch ($page) {

@@ -1,3 +1,8 @@
+<?php
+$nomAffiche = isset($_SESSION['user_nom']) ? $_SESSION['user_nom'] : 'Utilisateur';
+$roleAffiche = isset($_SESSION['user_role']) ? strtoupper($_SESSION['user_role']) : 'JOUEUR';
+$initialesProfil = strtoupper(substr($nomAffiche, 0, 2));
+?>
 <!-- Page profil joueur -->
 <div class="max-w-container mx-auto px-8 py-12">
 
@@ -9,14 +14,14 @@
             <div class="flex items-start gap-6">
                 <!-- Avatar carre -->
                 <div class="w-24 h-24 bg-primary flex items-center justify-center flex-shrink-0 shadow-hard-blue border-2 border-primary">
-                    <span class="font-condensed font-bold text-4xl text-white uppercase">PJ</span>
+                    <span class="font-condensed font-bold text-4xl text-white uppercase"><?= htmlspecialchars($initialesProfil) ?></span>
                 </div>
                 <div>
                     <h1 class="font-condensed font-bold uppercase text-ink leading-none mb-3 text-6xl">
-                        Pseudo du joueur
+                        <?= htmlspecialchars($nomAffiche) ?>
                     </h1>
                     <div class="flex gap-2 flex-wrap">
-                        <?php $texte = 'JOUEUR'; $type = 'encre'; include('view/commun/badge.php'); ?>
+                        <?php $texte = $roleAffiche; $type = 'encre'; include('view/commun/badge.php'); ?>
                         <?php $texte = 'CREATEUR DE TOURNOI'; $type = 'contour'; include('view/commun/badge.php'); ?>
                     </div>
                 </div>
@@ -79,9 +84,12 @@
                 <div class="px-5 py-4 font-condensed font-bold text-sm uppercase cursor-pointer border-b border-primary tracking-wide text-ink hover:bg-pale">
                     PARAMETRES
                 </div>
-                <div class="px-5 py-4 font-condensed font-bold text-sm uppercase cursor-pointer tracking-wide text-ink hover:bg-pale">
-                    DECONNEXION
-                </div>
+                <form action="controller/auth/authController.php" method="POST">
+                    <input type="hidden" name="action" value="deconnecter">
+                    <button type="submit" class="w-full text-left px-5 py-4 font-condensed font-bold text-sm uppercase cursor-pointer tracking-wide text-ink hover:bg-pale">
+                        DECONNEXION
+                    </button>
+                </form>
             </div>
         </div>
 
