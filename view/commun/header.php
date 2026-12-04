@@ -7,11 +7,20 @@ switch ($page) {
     case 'tournois':
         $titrePage = 'Catalogue des Tournois';
         break;
+    case 'creer_tournoi':
+        $titrePage = 'Créer un Tournoi';
+        break;
+    case 'gerer_tournoi':
+        $titrePage = 'Gérer le Tournoi';
+        break;
+    case 'classement':
+        $titrePage = 'Classement du Tournoi';
+        break;
     case 'profil':
         $titrePage = 'Mon Profil';
         break;
     case 'credits':
-        $titrePage = 'Acheter des Credits';
+        $titrePage = 'Acheter des Crédits';
         break;
     case 'partenaires':
         $titrePage = 'Nos Partenaires';
@@ -23,9 +32,10 @@ switch ($page) {
 }
 
 $estConnecte = isset($_SESSION['user_id']);
-$initiales = 'MMM';
+$roleConnecte = $estConnecte && isset($_SESSION['user_role']) ? $_SESSION['user_role'] : '';
+$initiales = 'AGON';
 if ($estConnecte && !empty($_SESSION['user_nom'])) {
-    $initiales = strtoupper(substr($_SESSION['user_nom'], 0, 2));
+    $initiales = mb_strtoupper(mb_substr($_SESSION['user_nom'], 0, 2, 'UTF-8'), 'UTF-8');
 }
 ?>
 <!DOCTYPE html>
@@ -33,7 +43,8 @@ if ($estConnecte && !empty($_SESSION['user_nom'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $titrePage ?> - MMM</title>
+    <title><?= $titrePage ?> - AGON</title>
+    <link rel="icon" type="image/png" href="assets/img/logo/Logo_final_AGON.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -109,7 +120,9 @@ if ($estConnecte && !empty($_SESSION['user_nom'])) {
 
         <!-- Logo + badge -->
         <div class="flex items-center gap-4 flex-shrink-0">
-            <a href="index.php?page=accueil" class="font-condensed text-3xl font-bold text-ink uppercase leading-none">MMM</a>
+            <a href="index.php?page=accueil" class="flex items-center">
+                <img src="assets/img/logo/logo_agon.png" alt="AGON" class="h-16 w-auto object-contain">
+            </a>
             <span class="font-mono text-xs uppercase border border-primary text-primary px-2 py-0.5 tracking-widest hidden sm:inline">TOURNOIS</span>
         </div>
 
@@ -119,14 +132,22 @@ if ($estConnecte && !empty($_SESSION['user_nom'])) {
             <a href="index.php?page=accueil" class="font-mono text-xs uppercase tracking-widest <?= $page === 'accueil' ? 'text-primary font-bold' : 'text-ink hover:text-primary' ?>">Accueil</a>
             <a href="index.php?page=tournois" class="font-mono text-xs uppercase tracking-widest <?= $page === 'tournois' ? 'text-primary font-bold' : 'text-ink hover:text-primary' ?>">Tournois</a>
             <a href="index.php?page=partenaires" class="font-mono text-xs uppercase tracking-widest <?= $page === 'partenaires' ? 'text-primary font-bold' : 'text-ink hover:text-primary' ?>">Partenaires</a>
-            <a href="index.php?page=credits" class="font-mono text-xs uppercase tracking-widest <?= $page === 'credits' ? 'text-primary font-bold' : 'text-ink hover:text-primary' ?>">Credits</a>
+            <?php if ($roleConnecte !== 'partenaire') { ?>
+            <a href="index.php?page=credits" class="font-mono text-xs uppercase tracking-widest <?= $page === 'credits' ? 'text-primary font-bold' : 'text-ink hover:text-primary' ?>">Crédits</a>
+            <?php } ?>
         </nav>
 
         <!-- Boutons selon le mode (visiteur ou joueur) -->
         <div class="flex items-center gap-3">
             <?php if ($estConnecte) { ?>
-                <a href="index.php?page=tournois" class="hidden sm:inline-block font-condensed font-bold text-sm uppercase tracking-wide bg-primary text-white px-5 py-2 shadow-hard-ink hover:bg-primary-light">CREER UN TOURNOI →</a>
+                <a href="index.php?page=creer_tournoi" class="hidden sm:inline-block font-condensed font-bold text-sm uppercase tracking-wide bg-primary text-white px-5 py-2 shadow-hard-ink hover:bg-primary-light">CRÉER UN TOURNOI →</a>
                 <a href="index.php?page=profil" class="w-10 h-10 bg-primary flex items-center justify-center text-white font-condensed font-bold text-sm shadow-hard-ink hover:bg-primary-light flex-shrink-0"><?= htmlspecialchars($initiales) ?></a>
+                <form action="controller/auth/authController.php" method="POST" class="hidden sm:inline-block">
+                    <input type="hidden" name="action" value="deconnecter">
+                    <button type="submit" class="font-condensed font-bold text-sm uppercase tracking-wide border-2 border-ink text-ink px-4 py-2 shadow-hard-ink hover:bg-danger hover:text-white hover:border-danger">
+                        DÉCONNEXION
+                    </button>
+                </form>
             <?php } else { ?>
                 <a href="index.php?page=connexion" class="font-condensed font-bold text-sm uppercase tracking-wide border-2 border-ink text-ink px-5 py-2 shadow-hard-ink hover:bg-ink hover:text-white">CONNEXION</a>
                 <a href="index.php?page=connexion" class="font-condensed font-bold text-sm uppercase tracking-wide bg-accent text-ink px-5 py-2 shadow-hard-yellow hover:bg-accent-light">S'INSCRIRE →</a>
@@ -143,7 +164,15 @@ if ($estConnecte && !empty($_SESSION['user_nom'])) {
         <a href="index.php?page=accueil" class="font-mono text-xs uppercase tracking-widest <?= $page === 'accueil' ? 'text-primary font-bold' : 'text-ink' ?>">Accueil</a>
         <a href="index.php?page=tournois" class="font-mono text-xs uppercase tracking-widest <?= $page === 'tournois' ? 'text-primary font-bold' : 'text-ink' ?>">Tournois</a>
         <a href="index.php?page=partenaires" class="font-mono text-xs uppercase tracking-widest <?= $page === 'partenaires' ? 'text-primary font-bold' : 'text-ink' ?>">Partenaires</a>
-        <a href="index.php?page=credits" class="font-mono text-xs uppercase tracking-widest <?= $page === 'credits' ? 'text-primary font-bold' : 'text-ink' ?>">Credits</a>
+        <?php if ($roleConnecte !== 'partenaire') { ?>
+        <a href="index.php?page=credits" class="font-mono text-xs uppercase tracking-widest <?= $page === 'credits' ? 'text-primary font-bold' : 'text-ink' ?>">Crédits</a>
+        <?php } ?>
+        <?php if ($estConnecte) { ?>
+        <form action="controller/auth/authController.php" method="POST">
+            <input type="hidden" name="action" value="deconnecter">
+            <button type="submit" class="font-mono text-xs uppercase tracking-widest text-danger text-left">Déconnexion</button>
+        </form>
+        <?php } ?>
     </div>
 </header>
 

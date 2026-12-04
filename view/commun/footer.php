@@ -2,15 +2,17 @@
 
 <footer class="bg-offwhite border-t-2 border-primary mt-16">
     <div class="max-w-container mx-auto px-8 py-12 text-center">
-        <div class="font-condensed text-5xl font-bold text-primary uppercase mb-6 tracking-tight">MMM</div>
+        <div class="mb-6 flex justify-center">
+            <img src="assets/img/logo/logo_agon.png" alt="AGON" class="h-24 w-auto object-contain">
+        </div>
         <div class="font-mono text-xs uppercase tracking-widest text-muted space-x-3">
-            <a href="#" class="hover:text-primary">Mentions legales</a>
+            <a href="#" class="hover:text-primary">Mentions légales</a>
             <span>·</span>
             <a href="#" class="hover:text-primary">Contact</a>
             <span>·</span>
             <a href="index.php?page=partenaires" class="hover:text-primary">Partenaires</a>
             <span>·</span>
-            <span>© 2026 Projet PPE</span>
+            <span>© 2026 AGON</span>
         </div>
     </div>
 </footer>
@@ -25,20 +27,6 @@ if (boutonMenu && menuMobile) {
         menuMobile.classList.toggle('hidden');
     });
 }
-
-// Onglets partenaires : met en bleu l'onglet sur lequel on clique
-var boutonsOnglets = document.querySelectorAll('.tab-btn');
-
-boutonsOnglets.forEach(function (bouton) {
-    bouton.addEventListener('click', function () {
-        boutonsOnglets.forEach(function (autreBouton) {
-            autreBouton.classList.remove('bg-primary', 'text-white');
-            autreBouton.classList.add('text-ink');
-        });
-        bouton.classList.add('bg-primary', 'text-white');
-        bouton.classList.remove('text-ink');
-    });
-});
 </script>
 
 </body>

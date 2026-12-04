@@ -57,4 +57,21 @@ class jeu
         $req->execute([$id]);
         return $req->fetch();
     }
+
+    public function selectByNom($nom) 
+    {
+        $req = $this->bdd->prepare('SELECT * FROM jeu WHERE LOWER(nom) = LOWER(:nom) LIMIT 1'); /*Évite les doublons*/
+        $req->bindParam(':nom', $nom);
+        $req->execute();
+        return $req->fetch();
+    }
+
+    public function rechercherParNom($terme)
+    {
+        $req = $this->bdd->prepare('SELECT * FROM jeu WHERE nom LIKE :terme ORDER BY nom ASC LIMIT 6');
+        $recherche = '%' . $terme . '%';
+        $req->bindParam(':terme', $recherche);
+        $req->execute();
+        return $req->fetchAll();
+    }
 }
