@@ -44,7 +44,7 @@ if ($estConnecte && !empty($_SESSION['user_nom'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $titrePage ?> - AGON</title>
-    <link rel="icon" type="image/png" href="assets/img/logo/Logo_final_AGON.jpg">
+    <link rel="icon" type="image/png" href="assets/img/logo/logo_final_white_AGON.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -121,7 +121,7 @@ if ($estConnecte && !empty($_SESSION['user_nom'])) {
         <!-- Logo + badge -->
         <div class="flex items-center gap-4 flex-shrink-0">
             <a href="index.php?page=accueil" class="flex items-center">
-                <img src="assets/img/logo/logo_agon.png" alt="AGON" class="h-16 w-auto object-contain">
+                <img src="assets/img/logo/logo_agon_transparent.png" alt="AGON" class="h-12 w-auto object-contain">
             </a>
             <span class="font-mono text-xs uppercase border border-primary text-primary px-2 py-0.5 tracking-widest hidden sm:inline">TOURNOIS</span>
         </div>
