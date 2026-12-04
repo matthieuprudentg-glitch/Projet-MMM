@@ -54,6 +54,11 @@ class tournoi
                 return false;
             }
             $id_organisateur = $id_enseigne_organisatrice;
+        } elseif ($type_organisateur === 'admin') {
+            if ($id_joueur_organisateur !== null || $id_enseigne_organisatrice !== null) {
+                return false;
+            }
+            return true;
         } else {
             return false;
         }
@@ -148,5 +153,141 @@ class tournoi
         $req = $this->bdd->prepare('SELECT * FROM tournoi WHERE id = ?');
         $req->execute([$id]);
         return $req->fetch();
+    }
+
+    public function selectDetailTournoi($id)
+    {
+        $req = $this->bdd->prepare('SELECT tournoi.*, jeu.nom AS jeu_nom, jeu.categorie AS jeu_categorie, jeu.img_banniere AS jeu_banniere FROM tournoi INNER JOIN jeu ON tournoi.id_jeu = jeu.id WHERE tournoi.id = :id');
+        $req->bindParam(':id', $id, PDO::PARAM_INT);
+        $req->execute();
+        return $req->fetch();
+    }
+
+    public function changerStatut($id, $statut)
+    {
+        $req = $this->bdd->prepare('UPDATE tournoi SET statut = :statut WHERE id = :id');
+        $req->bindParam(':statut', $statut);
+        $req->bindParam(':id', $id, PDO::PARAM_INT);
+        return $req->execute();
+    }
+
+    public function estCreateur($tournoi, $role, $id_utilisateur)
+    {
+        if ($role === 'admin') {
+            return true;
+        }
+        if ($role === 'joueur' && (int) $tournoi['id_joueur_organisateur'] === (int) $id_utilisateur) {
+            return true;
+        }
+        if ($role === 'partenaire' && (int) $tournoi['id_enseigne_organisatrice'] === (int) $id_utilisateur) {
+            return true;
+        }
+        return false;
+    }
+
+    public function peutModifier($tournoi, $role, $id_utilisateur)
+    {
+        if ($role === 'admin') {
+            return true;
+        }
+        if ($tournoi['statut'] === 'termine') {
+            return false;
+        }
+        return $this->estCreateur($tournoi, $role, $id_utilisateur);
+    }
+
+    public function calculerCagnotteMax($tournoi, $nb_inscrits)
+    {
+        $cagnotteInscriptions = $nb_inscrits * (float) $tournoi['prix_acces'];
+        $cagnotteBase = (float) $tournoi['cash_prize'] + $cagnotteInscriptions;
+
+        $pourcentageBonus = 5;
+        if ($nb_inscrits >= 16) {
+            $pourcentageBonus = 20;
+        } elseif ($nb_inscrits >= 8) {
+            $pourcentageBonus = 15;
+        } elseif ($nb_inscrits >= 4) {
+            $pourcentageBonus = 10;
+        }
+
+        $bonus = round($cagnotteBase * $pourcentageBonus / 100);
+        $maxCredits = (int) floor($cagnotteBase + $bonus);
+
+        return [
+            'base' => (int) floor($cagnotteBase),
+            'pourcentage' => $pourcentageBonus,
+            'bonus' => (int) $bonus,
+            'max' => $maxCredits,
+        ];
+    }
+
+    public function selectCatalogue($jeu = '', $date = '', $statut = '', $prix_max = '')
+    {
+        $sql = 'SELECT tournoi.*, jeu.nom AS jeu_nom, jeu.categorie AS jeu_categorie, jeu.plateforme AS jeu_plateforme, jeu.img_banniere AS jeu_banniere, jeu.img_poster AS jeu_poster, (SELECT COUNT(*) FROM inscription WHERE inscription.id_tournoi = tournoi.id) AS nb_inscrits FROM tournoi INNER JOIN jeu ON tournoi.id_jeu = jeu.id WHERE 1=1';
+        $params = [];
+
+        if ($jeu !== '') {
+            $sql .= ' AND (jeu.nom LIKE :jeu OR tournoi.nom LIKE :jeu)';
+            $params[':jeu'] = '%' . $jeu . '%';
+        }
+
+        if ($date !== '') {
+            $sql .= ' AND DATE(tournoi.date_debut) = :date';
+            $params[':date'] = $date;
+        }
+
+        if ($statut !== '') {
+            $sql .= ' AND tournoi.statut = :statut';
+            $params[':statut'] = $statut;
+        }
+
+        if ($prix_max !== '' && is_numeric($prix_max)) {
+            $sql .= ' AND tournoi.prix_acces <= :prix_max';
+            $params[':prix_max'] = $prix_max;
+        }
+
+        $sql .= ' ORDER BY tournoi.date_debut ASC, tournoi.id DESC';
+
+        $req = $this->bdd->prepare($sql);
+        $req->execute($params);
+        return $req->fetchAll();
+    }
+
+    public function selectDisponiblesAccueil($limite = 3)
+    {
+        $limite = (int) $limite;
+        $sql = 'SELECT tournoi.*, jeu.nom AS jeu_nom, jeu.categorie AS jeu_categorie, jeu.img_banniere AS jeu_banniere, (SELECT COUNT(*) FROM inscription WHERE inscription.id_tournoi = tournoi.id) AS nb_inscrits FROM tournoi INNER JOIN jeu ON tournoi.id_jeu = jeu.id WHERE tournoi.statut = :statut AND tournoi.date_debut > NOW() HAVING nb_inscrits < tournoi.nb_place ORDER BY tournoi.date_debut ASC LIMIT ' . $limite;
+        $req = $this->bdd->prepare($sql);
+        $statut = 'ouvert';
+        $req->bindParam(':statut', $statut);
+        $req->execute();
+        return $req->fetchAll();
+    }
+
+    public function selectByOrganisateur($role, $id_utilisateur)
+    {
+        if ($role === 'joueur') {
+            $req = $this->bdd->prepare('SELECT tournoi.*, jeu.nom AS jeu_nom, (SELECT COUNT(*) FROM inscription WHERE inscription.id_tournoi = tournoi.id) AS nb_inscrits FROM tournoi INNER JOIN jeu ON tournoi.id_jeu = jeu.id WHERE tournoi.id_joueur_organisateur = :id ORDER BY tournoi.date_debut DESC');
+            $req->bindParam(':id', $id_utilisateur, PDO::PARAM_INT);
+            $req->execute();
+            return $req->fetchAll();
+        }
+
+        if ($role === 'partenaire') {
+            $req = $this->bdd->prepare('SELECT tournoi.*, jeu.nom AS jeu_nom, (SELECT COUNT(*) FROM inscription WHERE inscription.id_tournoi = tournoi.id) AS nb_inscrits FROM tournoi INNER JOIN jeu ON tournoi.id_jeu = jeu.id WHERE tournoi.id_enseigne_organisatrice = :id ORDER BY tournoi.date_debut DESC');
+            $req->bindParam(':id', $id_utilisateur, PDO::PARAM_INT);
+            $req->execute();
+            return $req->fetchAll();
+        }
+
+        if ($role === 'admin') {
+            $req = $this->bdd->prepare('SELECT tournoi.*, jeu.nom AS jeu_nom, (SELECT COUNT(*) FROM inscription WHERE inscription.id_tournoi = tournoi.id) AS nb_inscrits FROM tournoi INNER JOIN jeu ON tournoi.id_jeu = jeu.id WHERE tournoi.type_organisateur = :type ORDER BY tournoi.date_debut DESC');
+            $type = 'admin';
+            $req->bindParam(':type', $type);
+            $req->execute();
+            return $req->fetchAll();
+        }
+
+        return [];
     }
 }

@@ -3,17 +3,22 @@ session_start();
 
 include('../../model/joueur/joueurmodel.php');
 include('../../model/enseigne/enseignemodel.php');
+include('../../model/portefeuille/portefeuillemodel.php');
 include('../../bdd/bdd.php');
 
 class AuthController
 {
+    private $bdd;
     private $joueurModel;
     private $enseigneModel;
+    private $portefeuilleModel;
 
     public function __construct($bdd)
     {
+        $this->bdd = $bdd;
         $this->joueurModel = new joueur($bdd);
         $this->enseigneModel = new enseigne($bdd);
+        $this->portefeuilleModel = new portefeuille($bdd);
     }
 
     public function connecter()
@@ -52,6 +57,11 @@ class AuthController
 
         $enseigne = $this->enseigneModel->connecter($email, $mdp);
         if ($enseigne) {
+            if ($enseigne['statut_compte'] === 'refuse') {
+                $_SESSION['erreur_connexion'] = 'Votre compte partenaire a été refusé.';
+                header('location: ../../index.php?page=connexion');
+                exit;
+            }
             $_SESSION['user_id'] = $enseigne['id'];
             $_SESSION['user_nom'] = $enseigne['nom'];
             $_SESSION['user_role'] = 'partenaire';
@@ -91,25 +101,25 @@ class AuthController
         }
 
         if ($cgu !== 1) {
-            $_SESSION['erreur_connexion'] = 'Vous devez accepter les conditions d utilisation.';
+            $_SESSION['erreur_connexion'] = 'Vous devez accepter les conditions d\'utilisation.';
             header('location: ../../index.php?page=connexion');
             exit;
         }
 
         if ($email === 'admin@admin.com') {
-            $_SESSION['erreur_connexion'] = 'Cette adresse email est deja utilisee.';
+            $_SESSION['erreur_connexion'] = 'Cette adresse email est déjà utilisée.';
             header('location: ../../index.php?page=connexion');
             exit;
         }
 
         if ($this->joueurModel->emailExiste($email)) {
-            $_SESSION['erreur_connexion'] = 'Cette adresse email est deja utilisee.';
+            $_SESSION['erreur_connexion'] = 'Cette adresse email est déjà utilisée.';
             header('location: ../../index.php?page=connexion');
             exit;
         }
 
         if ($this->enseigneModel->emailExiste($email)) {
-            $_SESSION['erreur_connexion'] = 'Cette adresse email est deja utilisee.';
+            $_SESSION['erreur_connexion'] = 'Cette adresse email est déjà utilisée.';
             header('location: ../../index.php?page=connexion');
             exit;
         }
@@ -117,6 +127,12 @@ class AuthController
         if ($type_compte === 'partenaire') {
             $nom_enseigne = isset($_POST['nom_enseigne']) ? trim($_POST['nom_enseigne']) : '';
             $description = isset($_POST['description']) ? trim($_POST['description']) : '';
+            $categorie = isset($_POST['categorie']) ? $_POST['categorie'] : 'sponsor';
+            $categories_autorisees = ['editeur', 'plateforme', 'media', 'evenement', 'sponsor'];
+
+            if (!in_array($categorie, $categories_autorisees)) {
+                $categorie = 'sponsor';
+            }
 
             if (empty($nom_enseigne)) {
                 $_SESSION['erreur_connexion'] = 'Veuillez indiquer le nom de votre enseigne.';
@@ -134,7 +150,7 @@ class AuthController
                 $extensions_autorisees = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
                 if (!in_array($extension, $extensions_autorisees)) {
-                    $_SESSION['erreur_connexion'] = 'Format de logo non autorise (jpg, jpeg, png, webp, gif).';
+                    $_SESSION['erreur_connexion'] = 'Format de logo non autorisé (jpg, jpeg, png, webp, gif).';
                     header('location: ../../index.php?page=connexion');
                     exit;
                 }
@@ -152,7 +168,7 @@ class AuthController
                 }
             }
 
-            $resultat = $this->enseigneModel->ajouterenseigne($nom_enseigne, $email, $mdp, $logo, 'en attente', $description, $cgu);
+            $resultat = $this->enseigneModel->ajouterenseigne($nom_enseigne, $email, $mdp, $logo, 'en attente', $description, $cgu, $categorie);
         } else {
             $nom = isset($_POST['nom']) ? trim($_POST['nom']) : '';
             $prenom = isset($_POST['prenom']) ? trim($_POST['prenom']) : '';
@@ -166,7 +182,7 @@ class AuthController
             }
 
             if (empty($prenom)) {
-                $_SESSION['erreur_connexion'] = 'Veuillez indiquer votre prenom.';
+                $_SESSION['erreur_connexion'] = 'Veuillez indiquer votre prénom.';
                 header('location: ../../index.php?page=connexion');
                 exit;
             }
@@ -182,22 +198,27 @@ class AuthController
             }
 
             if ($this->joueurModel->pseudoExiste($pseudo)) {
-                $_SESSION['erreur_connexion'] = 'Ce pseudo est deja utilise.';
+                $_SESSION['erreur_connexion'] = 'Ce pseudo est déjà utilisé.';
                 header('location: ../../index.php?page=connexion');
                 exit;
             }
 
             $date_creation = date('Y-m-d H:i:s');
             $resultat = $this->joueurModel->ajouterjoueur($nom, $prenom, $pseudo, $email, $mdp, $professionnel, $date_creation, 0, null, $cgu);
+
+            if ($resultat) {
+                $id_joueur = $this->bdd->lastInsertId();
+                $this->portefeuilleModel->obtenirOuCreerPourJoueur($id_joueur);
+            }
         }
 
         if ($resultat) {
-            $_SESSION['succes_connexion'] = 'Compte cree avec succes. Vous pouvez maintenant vous connecter.';
+            $_SESSION['succes_connexion'] = 'Compte créé avec succès. Vous pouvez maintenant vous connecter.';
             header('location: ../../index.php?page=connexion');
             exit;
         }
 
-        $_SESSION['erreur_connexion'] = 'Une erreur est survenue. Veuillez reessayer.';
+        $_SESSION['erreur_connexion'] = 'Une erreur est survenue. Veuillez réessayer.';
         header('location: ../../index.php?page=connexion');
         exit;
     }

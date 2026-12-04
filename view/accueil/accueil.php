@@ -1,10 +1,22 @@
+<?php
+include('model/tournoi/tournoimodel.php');
+include('model/enseigne/enseignemodel.php');
+include('bdd/bdd.php');
+
+$modelTournoiAccueil = new tournoi($bdd);
+$modelEnseigneAccueil = new enseigne($bdd);
+
+$tournoisDisponibles = $modelTournoiAccueil->selectDisponiblesAccueil(3);
+$partenairesAccueil = $modelEnseigneAccueil->selectAcceptees();
+$couleursAccueil = ['bg-primary', 'bg-accent', 'bg-ink', 'bg-success', 'bg-danger', 'bg-warn'];
+?>
 <!-- Page d'accueil -->
 
 <!-- ===== SECTION 01 : TOURNOI A LA UNE ===== -->
 <section class="max-w-container mx-auto px-8 py-10 lg:py-14 relative overflow-hidden">
     <!-- Etiquette de section 01 / TOURNOI A LA UNE -->
     <div class="flex items-center gap-4 mb-8 relative z-10">
-        <span class="font-mono text-xs uppercase tracking-widest text-primary font-bold whitespace-nowrap">01 / TOURNOI A LA UNE</span>
+        <span class="font-mono text-xs uppercase tracking-widest text-primary font-bold whitespace-nowrap">01 / TOURNOI À LA UNE</span>
         <div class="flex-1 h-px bg-primary"></div>
         <span class="font-mono text-xs text-muted uppercase tracking-widest hidden md:inline">REF : TRN-001</span>
     </div>
@@ -22,16 +34,16 @@
                 <!-- Bandeau officiel du titre (haute lisibilite sur artwork) -->
                 <div class="bg-offwhite bg-opacity-95 p-5 border-l-4 border-primary shadow-hard-ink mb-6 max-w-xl">
                     <div class="flex flex-wrap gap-2 mb-3">
-                        <?php $texte = 'CLASSE COMPETITIVE A'; $type = 'encre'; include('view/commun/badge.php'); ?>
+                        <?php $texte = 'CLASSE COMPÉTITIVE A'; $type = 'encre'; include('view/commun/badge.php'); ?>
                         <?php $texte = 'JEU DE COMBAT'; $type = 'contour'; include('view/commun/badge.php'); ?>
                         <?php $texte = 'TIR TACTIQUE'; $type = 'contour'; include('view/commun/badge.php'); ?>
                     </div>
                     <h1 class="font-condensed font-bold uppercase text-ink leading-none mb-2 text-title-1">
                         TOURNOI<br>STREET FIGHTER<br>
-                        <span class="text-primary">EDITION HIVER</span>
+                        <span class="text-primary">ÉDITION HIVER</span>
                     </h1>
                     <p class="font-mono text-xs text-muted uppercase tracking-widest">
-                        JEU DE COMBAT / COMPETITION AMATEUR
+                        JEU DE COMBAT / COMPÉTITION AMATEUR
                     </p>
                 </div>
 
@@ -44,17 +56,17 @@
                     </div>
                     <div class="p-4 border-b border-primary">
                         <div class="font-mono text-xs text-muted uppercase tracking-widest mb-1">FORMAT</div>
-                        <div class="font-condensed text-2xl font-bold text-ink uppercase leading-tight">ELIMINATION</div>
+                        <div class="font-condensed text-2xl font-bold text-ink uppercase leading-tight">ÉLIMINATION</div>
                         <div class="font-mono text-xs text-muted mt-1 uppercase">32 JOUEURS</div>
                     </div>
                     <div class="p-4 border-r border-primary">
                         <div class="font-mono text-xs text-muted uppercase tracking-widest mb-1">INSCRIPTIONS</div>
                         <div class="font-condensed text-2xl font-bold text-ink uppercase leading-tight">JUSQU'AU 10.12</div>
-                        <div class="font-mono text-xs text-muted mt-1 uppercase">CLOTURE LE 10 DEC.</div>
+                        <div class="font-mono text-xs text-muted mt-1 uppercase">CLÔTURE LE 10 DÉC.</div>
                     </div>
                     <div class="p-4">
-                        <div class="font-mono text-xs text-muted uppercase tracking-widest mb-1">COUT</div>
-                        <div class="font-condensed text-2xl font-bold text-ink uppercase leading-tight">120 CREDITS</div>
+                        <div class="font-mono text-xs text-muted uppercase tracking-widest mb-1">COÛT</div>
+                        <div class="font-condensed text-2xl font-bold text-ink uppercase leading-tight">120 CRÉDITS</div>
                         <div class="font-mono text-xs text-muted mt-1 uppercase">PAR JOUEUR</div>
                     </div>
                 </div>
@@ -131,23 +143,23 @@
 <!-- ===== SECTION 02 : COMMENT CA MARCHE ===== -->
 <section class="bg-pale border-y border-primary py-12">
     <div class="max-w-container mx-auto px-8">
-        <?php $num = '02'; $titre = 'COMMENT CA MARCHE'; $ref = 'REF : ETT-02'; include('view/commun/titre_section.php'); ?>
+        <?php $num = '02'; $titre = 'COMMENT ÇA MARCHE'; $ref = 'REF : ETT-02'; include('view/commun/titre_section.php'); ?>
         <!-- Grille des 3 etapes de fonctionnement -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="border border-primary p-6 bg-offwhite shadow-hard-blue">
                 <div class="font-condensed text-6xl font-bold text-primary mb-3 leading-none">01</div>
                 <h3 class="font-condensed text-2xl font-bold text-ink uppercase mb-3 leading-tight">INSCRIS-TOI</h3>
-                <p class="text-sm text-muted leading-relaxed">Cree ton compte gratuitement et recharge tes credits. Acces rapide en 2 minutes.</p>
+                <p class="text-sm text-muted leading-relaxed">Crée ton compte gratuitement et recharge tes crédits. Accès rapide en 2 minutes.</p>
             </div>
             <div class="border border-primary p-6 bg-offwhite shadow-hard-blue">
                 <div class="font-condensed text-6xl font-bold text-primary mb-3 leading-none">02</div>
                 <h3 class="font-condensed text-2xl font-bold text-ink uppercase mb-3 leading-tight">CHOISIS TON TOURNOI</h3>
-                <p class="text-sm text-muted leading-relaxed">Filtre par jeu, date ou prix et reserve ta place. Paiement en credits uniquement.</p>
+                <p class="text-sm text-muted leading-relaxed">Filtre par jeu, date ou prix et réserve ta place. Paiement en crédits uniquement.</p>
             </div>
             <div class="border border-primary p-6 bg-offwhite shadow-hard-blue">
                 <div class="font-condensed text-6xl font-bold text-primary mb-3 leading-none">03</div>
                 <h3 class="font-condensed text-2xl font-bold text-ink uppercase mb-3 leading-tight">JOUE ET PROGRESSE</h3>
-                <p class="text-sm text-muted leading-relaxed">Affronte les autres joueurs et grimpe au classement. Les vainqueurs remportent des credits.</p>
+                <p class="text-sm text-muted leading-relaxed">Affronte les autres joueurs et grimpe au classement. Les vainqueurs remportent des crédits.</p>
             </div>
         </div>
     </div>
@@ -155,22 +167,37 @@
 
 <!-- ===== SECTION 03 : TOURNOIS A LA UNE ===== -->
 <section class="max-w-container mx-auto px-8 py-12">
-    <?php $num = '03'; $titre = 'TOURNOIS A LA UNE'; $ref = 'REF : TRL-03'; include('view/commun/titre_section.php'); ?>
-    <!-- Grille des 3 tournois a la une (donnees factices a remplacer par la BDD) -->
+    <?php $num = '03'; $titre = 'TOURNOIS À LA UNE'; $ref = 'REF : TRL-03'; include('view/commun/titre_section.php'); ?>
+    <?php if (empty($tournoisDisponibles)) { ?>
+    <div class="border border-primary bg-pale p-8 font-mono text-xs text-muted uppercase tracking-widest">
+        Aucun tournoi disponible pour le moment.
+    </div>
+    <?php } else { ?>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-        <!-- Carte 1 : Street Fighter -->
+        <?php foreach ($tournoisDisponibles as $t) { ?>
+        <?php
+        $estComplet = ((int) $t['nb_inscrits'] >= (int) $t['nb_place']);
+        $couleurCase = $couleursAccueil[array_rand($couleursAccueil)];
+        ?>
         <div class="border-2 border-primary shadow-hard-ink bg-offwhite flex flex-col justify-between overflow-hidden">
-            <div class="relative h-44 overflow-hidden border-b-2 border-primary bg-ink">
-                <img src="assets/img/areix.webp" alt="Street Fighter" class="w-full h-full object-cover object-top opacity-85">
+            <div class="relative h-44 overflow-hidden border-b-2 border-primary <?= empty($t['jeu_banniere']) ? $couleurCase : 'bg-ink' ?>">
+                <?php if (!empty($t['jeu_banniere'])) { ?>
+                <img src="<?= htmlspecialchars($t['jeu_banniere']) ?>" alt="<?= htmlspecialchars($t['jeu_nom']) ?>" class="w-full h-full object-cover object-top opacity-85">
                 <div class="absolute inset-0 bg-ink bg-opacity-20 pointer-events-none"></div>
+                <?php } ?>
                 <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
-                    <span class="font-mono text-xs uppercase tracking-widest px-2 py-0.5 bg-primary text-white border border-primary">OUVERT</span>
-                    <span class="font-mono text-xs uppercase tracking-widest px-2 py-0.5 bg-offwhite text-ink border border-primary">JEU DE COMBAT</span>
+                    <span class="font-mono text-xs uppercase tracking-widest px-2 py-0.5 <?= $estComplet ? 'bg-ink text-white border border-ink' : 'bg-primary text-white border border-primary' ?>">
+                        <?= $estComplet ? 'COMPLET' : 'OUVERT' ?>
+                    </span>
+                    <?php if (!empty($t['jeu_categorie'])) { ?>
+                    <span class="font-mono text-xs uppercase tracking-widest px-2 py-0.5 bg-offwhite text-ink border border-primary">
+                        <?= htmlspecialchars($t['jeu_categorie']) ?>
+                    </span>
+                    <?php } ?>
                 </div>
                 <div class="absolute bottom-3 left-3 z-10">
                     <div class="bg-offwhite border-2 border-primary px-3 py-1 shadow-hard-ink inline-block">
-                        <h3 class="font-condensed text-2xl font-bold uppercase text-ink leading-tight">Street Fighter</h3>
+                        <h3 class="font-condensed text-2xl font-bold uppercase text-ink leading-tight"><?= htmlspecialchars($t['jeu_nom']) ?></h3>
                     </div>
                 </div>
             </div>
@@ -178,90 +205,31 @@
                 <div class="grid grid-cols-2 gap-3 mb-4 border-b border-primary pb-3">
                     <div>
                         <div class="font-mono text-xs text-muted uppercase tracking-widest mb-0.5">DATE</div>
-                        <div class="font-condensed text-lg font-bold text-ink">14.12.2026</div>
+                        <div class="font-condensed text-lg font-bold text-ink"><?= date('d-m-Y', strtotime($t['date_debut'])) ?></div>
                     </div>
                     <div>
-                        <div class="font-mono text-xs text-muted uppercase tracking-widest mb-0.5">COUT</div>
-                        <div class="font-condensed text-lg font-bold text-primary">120 CREDITS</div>
+                        <div class="font-mono text-xs text-muted uppercase tracking-widest mb-0.5">COÛT</div>
+                        <div class="font-condensed text-lg font-bold text-primary">
+                            <?= (float) $t['prix_acces'] > 0 ? (int) $t['prix_acces'] . ' CRÉDITS' : 'GRATUIT' ?>
+                        </div>
                     </div>
                 </div>
                 <div>
-                    <a href="index.php?page=tournois" class="block w-full text-center font-condensed font-bold text-sm uppercase py-2 bg-primary text-white shadow-hard-ink hover:bg-primary-light">
-                        PARTICIPER →
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Carte 2 : GTA VI -->
-        <div class="border-2 border-primary shadow-hard-ink bg-offwhite flex flex-col justify-between overflow-hidden">
-            <div class="relative h-44 overflow-hidden border-b-2 border-primary bg-ink">
-                <img src="assets/img/ar6i4r.webp" alt="GTA VI" class="w-full h-full object-cover object-top opacity-85">
-                <div class="absolute inset-0 bg-ink bg-opacity-20 pointer-events-none"></div>
-                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
-                    <span class="font-mono text-xs uppercase tracking-widest px-2 py-0.5 bg-accent text-ink border border-accent">OUVERT</span>
-                    <span class="font-mono text-xs uppercase tracking-widest px-2 py-0.5 bg-offwhite text-ink border border-primary">ACTION / MONDE OUVERT</span>
-                </div>
-                <div class="absolute bottom-3 left-3 z-10">
-                    <div class="bg-offwhite border-2 border-primary px-3 py-1 shadow-hard-ink inline-block">
-                        <h3 class="font-condensed text-2xl font-bold uppercase text-ink leading-tight">GTA VI</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="p-5 bg-offwhite flex flex-col justify-between flex-1">
-                <div class="grid grid-cols-2 gap-3 mb-4 border-b border-primary pb-3">
-                    <div>
-                        <div class="font-mono text-xs text-muted uppercase tracking-widest mb-0.5">DATE</div>
-                        <div class="font-condensed text-lg font-bold text-ink">20.12.2026</div>
-                    </div>
-                    <div>
-                        <div class="font-mono text-xs text-muted uppercase tracking-widest mb-0.5">COUT</div>
-                        <div class="font-condensed text-lg font-bold text-primary">80 CREDITS</div>
-                    </div>
-                </div>
-                <div>
-                    <a href="index.php?page=tournois" class="block w-full text-center font-condensed font-bold text-sm uppercase py-2 bg-accent text-ink shadow-hard-yellow hover:bg-accent-light">
-                        PARTICIPER →
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Carte 3 : Dragon Ball FighterZ -->
-        <div class="border-2 border-primary shadow-hard-ink bg-offwhite flex flex-col justify-between overflow-hidden">
-            <div class="relative h-44 overflow-hidden border-b-2 border-primary bg-ink">
-                <img src="assets/img/scpuyg.webp" alt="Dragon Ball FighterZ" class="w-full h-full object-cover object-top opacity-85">
-                <div class="absolute inset-0 bg-ink bg-opacity-20 pointer-events-none"></div>
-                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
-                    <span class="font-mono text-xs uppercase tracking-widest px-2 py-0.5 bg-ink text-white border border-ink">COMPLET</span>
-                    <span class="font-mono text-xs uppercase tracking-widest px-2 py-0.5 bg-offwhite text-ink border border-primary">JEU DE COMBAT</span>
-                </div>
-                <div class="absolute bottom-3 left-3 z-10">
-                    <div class="bg-offwhite border-2 border-primary px-3 py-1 shadow-hard-ink inline-block">
-                        <h3 class="font-condensed text-2xl font-bold uppercase text-ink leading-tight">Dragon Ball FighterZ</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="p-5 bg-offwhite flex flex-col justify-between flex-1">
-                <div class="grid grid-cols-2 gap-3 mb-4 border-b border-primary pb-3">
-                    <div>
-                        <div class="font-mono text-xs text-muted uppercase tracking-widest mb-0.5">DATE</div>
-                        <div class="font-condensed text-lg font-bold text-ink">05.01.2027</div>
-                    </div>
-                    <div>
-                        <div class="font-mono text-xs text-muted uppercase tracking-widest mb-0.5">COUT</div>
-                        <div class="font-condensed text-lg font-bold text-primary">100 CREDITS</div>
-                    </div>
-                </div>
-                <div>
+                    <?php if ($estComplet) { ?>
                     <span class="block w-full text-center font-condensed font-bold text-sm uppercase border-2 border-ink text-ink bg-pale py-2">
                         COMPLET
                     </span>
+                    <?php } else { ?>
+                    <a href="index.php?page=tournois" class="block w-full text-center font-condensed font-bold text-sm uppercase py-2 bg-primary text-white shadow-hard-ink hover:bg-primary-light">
+                        PARTICIPER →
+                    </a>
+                    <?php } ?>
                 </div>
             </div>
         </div>
-
+        <?php } ?>
     </div>
+    <?php } ?>
 </section>
 
 <!-- ===== SECTION STATISTIQUES ===== -->
@@ -275,7 +243,7 @@
             </div>
             <div class="py-12 text-center">
                 <div class="font-condensed font-bold text-ink leading-none mb-2 text-title-1">350</div>
-                <div class="font-mono text-xs text-muted uppercase tracking-widest">TOURNOIS ORGANISES</div>
+                <div class="font-mono text-xs text-muted uppercase tracking-widest">TOURNOIS ORGANISÉS</div>
             </div>
             <div class="py-12 text-center">
                 <div class="font-condensed font-bold text-ink leading-none mb-2 text-title-1">5</div>
@@ -289,28 +257,21 @@
 <section id="partenaires" class="max-w-container mx-auto px-8 py-12">
     <?php $num = '04'; $titre = 'NOS PARTENAIRES'; $ref = 'REF : PTN-04'; include('view/commun/titre_section.php'); ?>
 
-    <!-- Onglets filtres -->
-    <div class="flex gap-2 mb-6 flex-wrap">
-        <button class="tab-btn font-mono text-xs uppercase tracking-widest px-4 py-2 border border-primary cursor-pointer bg-primary text-white">CAPCOM</button>
-        <button class="tab-btn font-mono text-xs uppercase tracking-widest px-4 py-2 border border-primary cursor-pointer text-ink hover:bg-primary hover:text-white">PLATEFORMES</button>
-        <button class="tab-btn font-mono text-xs uppercase tracking-widest px-4 py-2 border border-primary cursor-pointer text-ink hover:bg-primary hover:text-white">SPONSORS</button>
-        <button class="tab-btn font-mono text-xs uppercase tracking-widest px-4 py-2 border border-primary cursor-pointer text-ink hover:bg-primary hover:text-white">MEDIAS</button>
-        <button class="tab-btn font-mono text-xs uppercase tracking-widest px-4 py-2 border border-primary cursor-pointer text-ink hover:bg-primary hover:text-white">EVENEMENTS</button>
+    <?php if (empty($partenairesAccueil)) { ?>
+    <div class="border border-primary bg-pale p-8 font-mono text-xs text-muted uppercase tracking-widest">
+        Aucun partenaire pour le moment.
     </div>
-
-    <!-- Grille des logos partenaires (donnees factices) -->
+    <?php } else { ?>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="border border-primary p-10 flex items-center justify-center bg-pale">
-            <span class="font-condensed font-bold text-2xl text-muted uppercase tracking-widest">CAPCOM</span>
-        </div>
-        <div class="border border-primary p-10 flex items-center justify-center bg-pale">
-            <span class="font-condensed font-bold text-2xl text-muted uppercase tracking-widest">STEAM</span>
-        </div>
-        <div class="border border-primary p-10 flex items-center justify-center bg-pale">
-            <span class="font-condensed font-bold text-2xl text-muted uppercase tracking-widest">TWITCH</span>
-        </div>
-        <div class="border border-primary p-10 flex items-center justify-center bg-pale">
-            <span class="font-condensed font-bold text-2xl text-muted uppercase tracking-widest">ESL</span>
-        </div>
+        <?php foreach ($partenairesAccueil as $p) { ?>
+        <a href="index.php?page=partenaires" class="border border-primary p-8 flex flex-col items-center justify-center gap-3 bg-pale hover:bg-offwhite">
+            <?php if (!empty($p['logo'])) { ?>
+            <img src="<?= htmlspecialchars($p['logo']) ?>" alt="<?= htmlspecialchars($p['nom']) ?>" class="h-12 w-auto object-contain">
+            <?php } ?>
+            <span class="font-condensed font-bold text-2xl text-ink uppercase tracking-widest text-center"><?= htmlspecialchars($p['nom']) ?></span>
+            <span class="font-mono text-xs text-muted uppercase tracking-widest"><?= htmlspecialchars($p['categorie']) ?></span>
+        </a>
+        <?php } ?>
     </div>
+    <?php } ?>
 </section>

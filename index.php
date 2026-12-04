@@ -9,6 +9,26 @@ if ($page === 'profil' && !isset($_SESSION['user_id'])) {
     exit;
 }
 
+if ($page === 'credits' && !isset($_SESSION['user_id'])) {
+    header('location: index.php?page=connexion');
+    exit;
+}
+
+if ($page === 'credits' && $_SESSION['user_role'] !== 'joueur') {
+    header('location: index.php?page=accueil');
+    exit;
+}
+
+if ($page === 'creer_tournoi' && !isset($_SESSION['user_id'])) {
+    header('location: index.php?page=connexion');
+    exit;
+}
+
+if ($page === 'gerer_tournoi' && !isset($_SESSION['user_id'])) {
+    header('location: index.php?page=connexion');
+    exit;
+}
+
 include('view/commun/header.php');
 
 switch ($page) {
@@ -23,6 +43,18 @@ switch ($page) {
 
     case 'tournois':
         include('view/tournois/tournois.php');
+        break;
+
+    case 'creer_tournoi':
+        include('view/tournois/creer_tournoi.php');
+        break;
+
+    case 'gerer_tournoi':
+        include('view/tournois/gerer_tournoi.php');
+        break;
+
+    case 'classement':
+        include('view/tournois/classement.php');
         break;
 
     case 'profil':

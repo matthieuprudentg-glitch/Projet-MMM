@@ -5,7 +5,7 @@
             CONNEXION ET INSCRIPTION
         </h1>
         <p class="text-muted text-base">
-            Connecte-toi ou cree ton compte pour creer et rejoindre des tournois.
+            Connecte-toi ou crée ton compte pour créer et rejoindre des tournois.
         </p>
     </div>
 
@@ -39,12 +39,12 @@
                 <input type="hidden" name="action" value="connecter">
                 <div>
                     <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">ADRESSE EMAIL</label>
-                    <input type="email" name="email" required placeholder="nom@exemple.fr"
+                    <input type="email" name="email" placeholder="nom@exemple.fr"
                         class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
                 </div>
                 <div>
                     <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">MOT DE PASSE</label>
-                    <input type="password" name="mdp" required placeholder="••••••••"
+                    <input type="password" name="mdp" placeholder="••••••••"
                         class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
                 </div>
                 <button type="submit" class="w-full font-condensed font-bold text-sm uppercase tracking-wide bg-primary text-white py-3 shadow-hard-ink hover:bg-primary-light mt-2">
@@ -79,8 +79,8 @@
                                 class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
                         </div>
                         <div>
-                            <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">PRENOM</label>
-                            <input type="text" name="prenom" placeholder="Ton prenom"
+                            <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">PRÉNOM</label>
+                            <input type="text" name="prenom" placeholder="Ton prénom"
                                 class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
                         </div>
                     </div>
@@ -106,38 +106,49 @@
                             class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
                     </div>
                     <div>
+                        <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">CATÉGORIE</label>
+                        <select name="categorie"
+                            class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
+                            <option value="sponsor">Sponsor</option>
+                            <option value="editeur">Éditeur</option>
+                            <option value="plateforme">Plateforme</option>
+                            <option value="media">Média</option>
+                            <option value="evenement">Événement</option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">LOGO (OPTIONNEL)</label>
                         <input type="file" name="logo" accept="image/*"
                             class="w-full border-2 border-ink px-4 py-2 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
                     </div>
                     <div>
                         <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">DESCRIPTION (OPTIONNELLE)</label>
-                        <textarea name="description" rows="3" placeholder="Presentation de votre enseigne"
+                        <textarea name="description" rows="3" placeholder="Présentation de votre enseigne"
                             class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none"></textarea>
                     </div>
                 </div>
 
                 <div>
                     <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">ADRESSE EMAIL</label>
-                    <input type="email" name="email" required placeholder="nom@exemple.fr"
+                    <input type="email" name="email" placeholder="nom@exemple.fr"
                         class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
                 </div>
                 <div>
                     <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">MOT DE PASSE</label>
-                    <input type="password" name="mdp" required placeholder="••••••••"
+                    <input type="password" name="mdp" placeholder="••••••••"
                         class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
                 </div>
                 <div>
                     <label class="font-mono text-xs text-primary uppercase tracking-widest block mb-1">CONFIRMER LE MOT DE PASSE</label>
-                    <input type="password" name="mdp_confirm" required placeholder="••••••••"
+                    <input type="password" name="mdp_confirm" placeholder="••••••••"
                         class="w-full border-2 border-ink px-4 py-3 font-sans text-sm text-ink bg-offwhite focus:border-primary focus:outline-none">
                 </div>
                 <label class="flex items-center gap-3 cursor-pointer p-3 bg-accent">
-                    <input type="checkbox" name="cgu" value="1" required class="w-4 h-4 border-2 border-ink flex-shrink-0">
+                    <input type="checkbox" name="cgu" value="1" class="w-4 h-4 border-2 border-ink flex-shrink-0">
                     <span class="font-mono text-xs text-ink tracking-widest uppercase">J'accepte les conditions d'utilisation</span>
                 </label>
                 <button type="submit" class="w-full font-condensed font-bold text-sm uppercase tracking-wide bg-accent text-ink py-3 shadow-hard-yellow hover:bg-accent-light">
-                    CREER MON COMPTE →
+                    CRÉER MON COMPTE →
                 </button>
             </form>
         </div>

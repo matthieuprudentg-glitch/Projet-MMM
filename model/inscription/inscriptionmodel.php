@@ -11,14 +11,18 @@ class inscription
 
     private function verifierinscription($id_joueur, $id_tournoi, $id = null)
     {
-        // FOR UPDATE bloque le tournoi le temps de verifier, pour pas prendre deux fois la derniere place.
-        $req = $this->bdd->prepare('SELECT nb_place, prix_acces FROM tournoi WHERE id = ? FOR UPDATE');
+        $req = $this->bdd->prepare('SELECT nb_place, prix_acces, statut, date_debut FROM tournoi WHERE id = ? FOR UPDATE');
         if (!$req->execute([$id_tournoi])) {
             return false;
         }
-        // FETCH_ASSOC permet de recuperer les valeurs avec le nom des colonnes, comme $tournoi['nb_place'].
         $tournoi = $req->fetch(PDO::FETCH_ASSOC);
         if (!$tournoi || $tournoi['prix_acces'] === null || $tournoi['prix_acces'] < 0) {
+            return false;
+        }
+        if ($tournoi['statut'] === 'termine') {
+            return false;
+        }
+        if (strtotime($tournoi['date_debut']) <= time()) {
             return false;
         }
 
@@ -29,18 +33,22 @@ class inscription
             }
         }
 
-        // Si on modifie son inscription, on compte pas sa propre place comme une place deja prise.
         $id_exclu = 0;
         if ($id !== null) {
             $id_exclu = $id;
         }
-        $req = $this->bdd->prepare('SELECT id FROM inscription WHERE id_tournoi = ? AND id <> ? FOR UPDATE');
+        $req = $this->bdd->prepare('SELECT id, id_joueur FROM inscription WHERE id_tournoi = ? AND id <> ? FOR UPDATE');
         if (!$req->execute([$id_tournoi, $id_exclu])) {
             return false;
         }
         $inscriptions = $req->fetchAll(PDO::FETCH_ASSOC);
         if (count($inscriptions) >= $tournoi['nb_place']) {
             return false;
+        }
+        foreach ($inscriptions as $insc) {
+            if ((int) $insc['id_joueur'] === (int) $id_joueur) {
+                return false;
+            }
         }
 
         if ($tournoi['prix_acces'] > 0) {
@@ -128,5 +136,46 @@ class inscription
         $req = $this->bdd->prepare('SELECT * FROM inscription WHERE id = ?');
         $req->execute([$id]);
         return $req->fetch();
+    }
+
+    public function estInscrit($id_joueur, $id_tournoi)
+    {
+        $req = $this->bdd->prepare('SELECT id FROM inscription WHERE id_joueur = :id_joueur AND id_tournoi = :id_tournoi');
+        $req->bindParam(':id_joueur', $id_joueur, PDO::PARAM_INT);
+        $req->bindParam(':id_tournoi', $id_tournoi, PDO::PARAM_INT);
+        $req->execute();
+        return $req->fetch() !== false;
+    }
+
+    public function selectByJoueur($id_joueur)
+    {
+        $req = $this->bdd->prepare('SELECT inscription.*, tournoi.nom AS tournoi_nom, tournoi.date_debut, tournoi.statut AS tournoi_statut, tournoi.prix_acces, jeu.nom AS jeu_nom FROM inscription INNER JOIN tournoi ON inscription.id_tournoi = tournoi.id INNER JOIN jeu ON tournoi.id_jeu = jeu.id WHERE inscription.id_joueur = :id_joueur ORDER BY tournoi.date_debut ASC');
+        $req->bindParam(':id_joueur', $id_joueur, PDO::PARAM_INT);
+        $req->execute();
+        return $req->fetchAll();
+    }
+
+    public function selectByTournoi($id_tournoi)
+    {
+        $req = $this->bdd->prepare('SELECT inscription.*, joueur.pseudo, joueur.nom, joueur.prenom FROM inscription INNER JOIN joueur ON inscription.id_joueur = joueur.id WHERE inscription.id_tournoi = :id_tournoi ORDER BY inscription.date_inscription ASC');
+        $req->bindParam(':id_tournoi', $id_tournoi, PDO::PARAM_INT);
+        $req->execute();
+        return $req->fetchAll();
+    }
+
+    public function selectByJoueurEtTournoi($id_joueur, $id_tournoi)
+    {
+        $req = $this->bdd->prepare('SELECT * FROM inscription WHERE id_joueur = :id_joueur AND id_tournoi = :id_tournoi LIMIT 1');
+        $req->bindParam(':id_joueur', $id_joueur, PDO::PARAM_INT);
+        $req->bindParam(':id_tournoi', $id_tournoi, PDO::PARAM_INT);
+        $req->execute();
+        return $req->fetch();
+    }
+
+    public function supprimerParTournoi($id_tournoi)
+    {
+        $req = $this->bdd->prepare('DELETE FROM inscription WHERE id_tournoi = :id_tournoi');
+        $req->bindParam(':id_tournoi', $id_tournoi, PDO::PARAM_INT);
+        return $req->execute();
     }
 }
