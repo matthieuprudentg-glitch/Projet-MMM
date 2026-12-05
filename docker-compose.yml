@@ -1,0 +1,74 @@
+# Orchestration des services Docker du projet PPE (AGON)
+services:
+  # Service applicatif PHP + Apache
+  web:
+    # Construit l'image à partir du Dockerfile présent à la racine
+    build: .
+    container_name: ppe_web
+    # Redémarre automatiquement le conteneur en cas d'arrêt imprévu
+    restart: unless-stopped
+    # Port hôte 8082 -> port 80 du conteneur (évite les conflits listés dans ../port.txt)
+    ports:
+      - "8082:80"
+    # Montage du code local dans Apache pour voir les modifications immédiatement sans rebuild
+    volumes:
+      - .:/var/www/html
+    # Variables d'environnement lues par PHP et bdd/bdd.php
+    environment:
+      TZ: Europe/Paris
+      DB_HOST: mysql
+      DB_NAME: PPE
+      DB_USER: root
+      DB_PASS: root
+    # Attend que MySQL soit complètement prêt (healthcheck OK) avant de démarrer
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # Service base de données MySQL 8.0 (remplace MariaDB)
+  mysql:
+    image: mysql:8.0
+    container_name: ppe_mysql
+    restart: unless-stopped
+    # Port hôte 3308 -> port 3306 du conteneur (3306 réservé XAMPP, 3307 utilisé par slamsync)
+    ports:
+      - "3308:3306"
+    # Mot de passe root et fuseau horaire (MYSQL_DATABASE omis car bdd/script.sql fait déjà CREATE DATABASE PPE)
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Europe/Paris
+    volumes:
+      # Volume nommé pour conserver les données entre les redémarrages
+      - mysql_data:/var/lib/mysql
+      # Exécution automatique du script SQL au premier démarrage (volume vide uniquement)
+      - ./bdd/script.sql:/docker-entrypoint-initdb.d/01-script.sql:ro
+    # Vérification périodique que le serveur MySQL accepte les connexions
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Interface web d'administration de la base de données
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: ppe_phpmyadmin
+    restart: unless-stopped
+    # Port hôte 8083 -> port 80 du conteneur (8081 déjà utilisé par slamsync)
+    ports:
+      - "8083:80"
+    # Connexion préconfigurée vers le service MySQL du réseau Docker
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root
+      UPLOAD_LIMIT: 64M
+    # Démarre uniquement une fois MySQL prêt
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+# Déclaration du volume persistant utilisé par MySQL
+volumes:
+  mysql_data:
